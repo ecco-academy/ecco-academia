@@ -1,7 +1,7 @@
 'use server'
 
 
-import { createClient } from '@/lib/utils/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import {  SignInWithPasswordCredentials, SignUpWithPasswordCredentials } from '@supabase/supabase-js'
 import { AuthResponseDto, LoginResponseDto } from '../../types/auth'
 

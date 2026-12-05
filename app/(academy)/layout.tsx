@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "../globals.css";
-import { createClient } from "@/lib/utils/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import Header from "@/components/header";
 
 export const metadata: Metadata = {

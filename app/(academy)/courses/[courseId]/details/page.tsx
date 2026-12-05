@@ -24,8 +24,7 @@ import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { getCourseById } from "@/app/(academy)/courses/[courseId]/actions";
-import { PageProps } from "@/.next/types/app/layout";
-interface CourseDetailsPageProps extends PageProps {
+interface CourseDetailsPageProps {
   params: Promise<{ courseId: string }>;
 }
 export default async function CourseDetailsPage({

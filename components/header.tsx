@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import React, { useState } from "react";
-import { Album, LogIn, Settings, User as UserIcon } from "lucide-react";
+import { LogIn } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import { User } from "@supabase/supabase-js";
@@ -38,18 +38,8 @@ const Header: React.FC<HeaderProps> = ({ className, user }) => {
     }
   };
 
-  const handleSelectedPurchasesOption = (userId?: string) => {
-    if (!userId) return;
-    router.push(`/purchases/${user?.id}`);
-    setOpenUserMenu(false);
-  };
-  const menuActions: UserMenuAction[] = [
-    {
-      label: "Mis compras",
-      icon: <Album height={14} />,
-      onClick: () => handleSelectedPurchasesOption(user?.id),
-    },
-  ];
+  // "Mi cuenta" y "Mis cursos" llegan en la fase 4 (/cuenta).
+  const menuActions: UserMenuAction[] = [];
 
   return (
     <header

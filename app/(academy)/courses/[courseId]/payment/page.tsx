@@ -1,7 +1,4 @@
 import React from "react";
-import { createClient } from "@/lib/utils/supabase/server";
-import { redirect } from "next/navigation";
-import HotmartCheckout from "@/components/hotmart-checkout-form";
 import { getCourseById } from "@/app/(academy)/courses/[courseId]/actions";
 import { Course } from "@/types/course";
 import {
@@ -20,14 +17,8 @@ interface CoursePaymentPageProps {
 export default async function CoursePaymentPage({
   params,
 }: CoursePaymentPageProps) {
+  // La sesión la exige proxy.ts; aquí solo se pinta la página.
   const { courseId } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.id)
-    redirect(`/auth/login?redirectTo=/courses/${courseId}/payment`);
   const course = await getCourseById(courseId);
 
   return (
@@ -38,11 +29,11 @@ export default async function CoursePaymentPage({
         <>
           <CheckoutPageBreadcrumb course={course} className="mb-8 lg:mb-12" />
           <div className="max-w-2xl mx-auto">
-            <HotmartCheckout
-              userEmail={user.email || ""}
-              userName={user?.user_metadata?.first_name || ""}
-              hotmartOfferCode={course?.hotmartCode || ""}
-            />
+            {/* Fase 3: aquí irá el botón que abre Stripe Checkout. */}
+            <Alert>
+              Estamos preparando el nuevo sistema de pago. Muy pronto podrás
+              comprar el curso desde aquí.
+            </Alert>
           </div>
         </>
       )}

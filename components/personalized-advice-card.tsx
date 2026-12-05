@@ -1,6 +1,6 @@
-"use client";
 import { Button } from "@/components/ui/button";
 import clsx from "clsx";
+import Link from "next/link";
 import React, { ReactNode } from "react";
 
 export interface PersonalizedAdviceCardProps {
@@ -8,7 +8,8 @@ export interface PersonalizedAdviceCardProps {
   duration: string;
   method: string;
   description: ReactNode;
-  onClick: () => void;
+  /** Enlace de reserva. Sin él no se muestra el botón (antes era un botón sin acción). */
+  href?: string;
   className?: string;
 }
 export const PersonalizedAdviceCard: React.FC<PersonalizedAdviceCardProps> = ({
@@ -16,8 +17,8 @@ export const PersonalizedAdviceCard: React.FC<PersonalizedAdviceCardProps> = ({
   duration,
   method,
   title,
+  href,
   className,
-  onClick,
 }) => {
   return (
     <div
@@ -31,17 +32,13 @@ export const PersonalizedAdviceCard: React.FC<PersonalizedAdviceCardProps> = ({
         {duration} <span className="text-xs font-medium ms-2">{method}</span>
       </span>
       <p className="text-gray-500 mb-6">{description}</p>
-      <div className="w-full flex items-center justify-between">
-        <span className="text-gray-400 font-semibold"></span>
-        <Button
-          className="px-8"
-          variant={"default"}
-          onClick={onClick}
-          size={"lg"}
-        >
-          Agenda tu cita
-        </Button>
-      </div>
+      {href && (
+        <div className="w-full flex items-center justify-end">
+          <Button className="px-8" size={"lg"} asChild>
+            <Link href={href}>Agenda tu cita</Link>
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

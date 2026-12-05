@@ -4,7 +4,7 @@ import "./globals.css";
 import React from "react";
 import dynamic from "next/dynamic";
 
-const CrispWithNoSSR = dynamic(() => import("../components/crisp"));
+const CrispChat = dynamic(() => import("../components/crisp"));
 
 const epilogueSans = Epilogue({
   variable: "--font-geist-sans",
@@ -22,9 +22,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${epilogueSans.variable} antialiased`}>{children}</body>
-      <CrispWithNoSSR />
+    <html lang="es">
+      <body className={`${epilogueSans.variable} antialiased`}>
+        {children}
+        <CrispChat />
+      </body>
     </html>
   );
 }

@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ecco Academia
 
-## Getting Started
+Academia online de Ecco: una sola app Next.js (App Router) sobre Supabase.
+Los pagos (Stripe) y el video (Mux) se integran en las fases 2 y 3; ya no se usa Hotmart ni la API NestJS.
 
-First, run the development server:
+## Requisitos
+
+- Node.js 20.9 o superior (CI usa 22)
+- Docker, solo para levantar Supabase en local
+
+## Puesta en marcha
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # rellenar las variables
+npm run db:start               # Supabase local; imprime la URL y la anon key
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Entornos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Entorno     | Supabase                                   | Dónde están las variables |
+|-------------|--------------------------------------------|---------------------------|
+| Desarrollo  | Local (`npm run db:start`, Docker)         | `.env.local`              |
+| Producción  | Proyecto remoto                            | Variables de Vercel       |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+El esquema de la base de datos vive en `supabase/migrations`; no se cambia a mano en el panel de Supabase.
 
-## Learn More
+```bash
+npm run db:new nombre_del_cambio    # crea una migración vacía
+npm run db:reset                    # recrea la BD local con migraciones + seed.sql
+npm run db:types                    # regenera types/database.ts desde la BD local
+npx supabase link --project-ref <ref>   # una vez, para enlazar el proyecto remoto
+npm run db:push                     # aplica las migraciones pendientes en el remoto
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Script              | Qué hace                                     |
+|---------------------|----------------------------------------------|
+| `npm run dev`       | Servidor de desarrollo                       |
+| `npm run lint`      | ESLint (config de Next, flat config)         |
+| `npm run typecheck` | `tsc --noEmit`                               |
+| `npm run build`     | Build de producción                          |
+| `npm run check`     | Las tres anteriores, igual que en CI         |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estructura
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/(academy)` páginas públicas y del alumno; `app/auth` login y registro.
+- `proxy.ts` refresca la sesión y protege `/cuenta`, `/aprender`, `/admin` y el pago (antes `middleware.ts`).
+- `lib/supabase` clientes de Supabase: `client.ts` (navegador), `server.ts` (servidor) y `proxy.ts` (lógica del proxy).
+- `components/ui` componentes shadcn/ui.
+- `supabase/` configuración local, migraciones y seed.

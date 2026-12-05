@@ -92,7 +92,12 @@ export const RegisterForm: React.FC<AuthFormProps> = ({
             <FormItem>
               <FormLabel>Contraseña</FormLabel>
               <FormControl>
-                <Input placeholder="Tu contraseña" {...field} type="text" />
+                <Input
+                  placeholder="Tu contraseña"
+                  {...field}
+                  type="password"
+                  autoComplete="new-password"
+                />
               </FormControl>
               <FormMessage />
               <FormDescription>

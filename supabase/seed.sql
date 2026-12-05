@@ -1,0 +1,2 @@
+-- Datos de ejemplo para desarrollo local. Se cargan con `npm run db:reset`.
+-- La fase 1 añadirá aquí el curso estrella y un usuario administrador.

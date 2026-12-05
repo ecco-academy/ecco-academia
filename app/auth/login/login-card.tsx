@@ -1,38 +1,31 @@
 "use client";
 import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { signUp } from "@/app/auth/actions";
+import { login } from "@/app/auth/actions";
+import { LoginForm, LoginFormFields } from "@/components/login-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { RegisterForm, RegisterFormFields } from "@/components/register-form";
 import Image from "@/components/ui/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
-export default function LoginPage() {
+export function LoginCard({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [loadingRegister, setLoadingRegister] = useState(false);
-  const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo");
-  const handleRegister = async (data: RegisterFormFields) => {
+  const [loadingLogin, setLoadingLogin] = useState(false);
+  const handleLogin = async (data: LoginFormFields) => {
     try {
-      setLoadingRegister(true);
-      const res = await signUp({
+      setLoadingLogin(true);
+      const res = await login({
         email: data.email,
         password: data.password,
-        options: {
-          data: {
-            first_name: data.userName,
-          },
-        },
       });
-      if (res.data.user) {
-        router.push(redirectTo || "/home");
-      }
       if (res.error) {
         setErrorMessage(res.error.message);
         return;
+      }
+      if (res.data.user) {
+        router.push(redirectTo);
+        router.refresh();
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -40,12 +33,12 @@ export default function LoginPage() {
         "Por favor verifique su conexión a internet y si persiste el error contacte con soporte"
       );
     } finally {
-      setLoadingRegister(false);
+      setLoadingLogin(false);
     }
   };
 
   return (
-    <Card className="w-full max-w-[400px]">
+    <Card className="w-full max-w-[400px] ">
       <CardContent>
         <Image
           src="/logo.png"
@@ -55,11 +48,10 @@ export default function LoginPage() {
           className="mx-auto mb-2"
         />
         <h2 className="text-2xl font-bold mb-2 text-center text-gray-dark">
-          Crear cuenta
+          Iniciar Sesión
         </h2>
         <p className="text-sm text-gray-600 mb-7">
-          Bienvenido a Ecco Academia. Una vez creada tu cuenta, podrás acceder a
-          todos los cursos y recursos disponibles.
+          Bienvenido a Ecco Academia. Introduce tus credenciales para comenzar.
         </p>
 
         <div>
@@ -71,15 +63,19 @@ export default function LoginPage() {
               </AlertDescription>
             </Alert>
           )}
-          <RegisterForm onSubmit={handleRegister} loading={loadingRegister} />
+          <LoginForm
+            onSubmit={handleLogin}
+            submitButtonText="Iniciar Sesión"
+            loading={loadingLogin}
+          />
         </div>
         <span className="text-sm text-gray-500 mt-4 block text-center">
-          ¿Ya tienes una cuenta?{" "}
+          ¿No tienes una cuenta?{" "}
           <Link
-            href="/auth/login"
+            href={`/auth/register?redirectTo=${encodeURIComponent(redirectTo)}`}
             className="text-black hover:underline font-semibold"
           >
-            Iniciar sesión
+            Crear cuenta
           </Link>
         </span>
       </CardContent>

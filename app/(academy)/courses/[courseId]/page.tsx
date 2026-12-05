@@ -1,4 +1,3 @@
-import HotmartCheckout from "@/components/hotmart-checkout-form";
 import { redirect } from "next/navigation";
 interface CoursePageProps {
   params: Promise<{ courseId: string }>;

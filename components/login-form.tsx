@@ -51,9 +51,13 @@ export const LoginForm: React.FC<AuthFormProps> = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Correo</FormLabel>
-
               <FormControl>
-                <Input placeholder="Tu correo electrónico" {...field} />
+                <Input
+                  placeholder="Tu correo electrónico"
+                  {...field}
+                  type="email"
+                  autoComplete="email"
+                />
               </FormControl>
             </FormItem>
           )}
@@ -65,7 +69,12 @@ export const LoginForm: React.FC<AuthFormProps> = ({
             <FormItem>
               <FormLabel>Contraseña</FormLabel>
               <FormControl>
-                <Input placeholder="Tu contraseña" {...field} type="text" />
+                <Input
+                  placeholder="Tu contraseña"
+                  {...field}
+                  type="password"
+                  autoComplete="current-password"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

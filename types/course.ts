@@ -9,7 +9,6 @@ export interface Course {
     instructor: Instructor; //
     level?: CourseLevel; //
     shortDescription?: string; //
-    hotmartCode?: string; //
     isMain?: boolean; //
     lessonsCount?: number; //
 

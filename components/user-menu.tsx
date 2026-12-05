@@ -1,8 +1,7 @@
 "use client";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarImage } from "@radix-ui/react-avatar";
 import Link from "next/link";
+import clsx from "clsx";
 import React from "react";
 
 export interface UserMenuAction {
@@ -27,7 +26,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
   className,
 }) => {
   return (
-    <div className="flex flex-col py-1">
+    <div className={clsx("flex flex-col py-1", className)}>
       <div className="px-4 mb-2 pt-1">
         <span className="text-sm font-medium block text-gray-dark">
           Hola, {userName}
