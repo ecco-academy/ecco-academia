@@ -1,19 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
-import { Course } from "@/types/course";
+import type { CourseSummary } from "@/types/course";
 import React from "react";
 import clsx from "clsx";
 import Link from "next/link";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 
 export interface CourseCardProps {
-  course: Course;
+  course: CourseSummary;
   className?: string;
 }
 
 export const CourseCard: React.FC<CourseCardProps> = ({ course, className }) => {
-  const href = `/courses/${course.id}/details`;
+  const href = `/courses/${course.slug}/details`;
 
   return (
     <Card
@@ -22,9 +22,9 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, className }) => 
         className
       )}
     >
-      {course.imageUrl && (
+      {course.coverUrl && (
         <Image
-          src={course.imageUrl}
+          src={course.coverUrl}
           alt={course.title}
           width={300}
           height={300}
@@ -40,7 +40,9 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, className }) => 
               {course.title}
             </Link>
           </h2>
-          <p className="text-gray-base mb-6 text-base">{course.description}</p>
+          <p className="text-gray-base mb-6 text-base">
+            {course.shortDescription ?? course.description}
+          </p>
         </div>
         <div className="flex items-center justify-between mt-2">
           <div className="flex items-center max-w-50 w-full md:max-w-none">

@@ -1,10 +1,10 @@
-import { Course } from "@/types/course";
+import type { CourseSummary } from "@/types/course";
 import React, { ReactNode } from "react";
 import { CourseCard } from "./course-card";
 import clsx from "clsx";
 
 export interface CoursesSectionProps {
-  courses: Course[];
+  courses: CourseSummary[];
   title?: ReactNode;
   className?: string;
 }
@@ -14,8 +14,6 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
   title,
   className,
 }) => {
-  const featured = courses.filter((course) => course.isMain);
-
   return (
     <section
       className={clsx(
@@ -29,8 +27,8 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
         </h1>
       </div>
       <div className="flex justify-center w-full">
-        {featured.length > 0 ? (
-          featured.map((course) => <CourseCard key={course.id} course={course} />)
+        {courses.length > 0 ? (
+          courses.map((course) => <CourseCard key={course.courseId} course={course} />)
         ) : (
           <p className="text-gray-base">Pronto publicaremos nuestro curso.</p>
         )}

@@ -1,6 +1,5 @@
-"use client";
 import { Card, CardContent } from "@/components/ui/card";
-import { CourseLevel } from "@/types/course";
+import type { CourseLevel } from "@/types/course";
 import React from "react";
 import { Timer } from "lucide-react";
 import clsx from "clsx";
@@ -15,14 +14,14 @@ const mapLevelToText: Record<CourseLevel, string> = {
 
 export interface CourseDetailsCardProps {
   className?: string;
-  timeDuration?: string;
-  lessonsCount?: number;
-  level?: CourseLevel;
+  duration?: string;
+  lessonsCount: number;
+  level?: CourseLevel | null;
   children?: React.ReactNode;
 }
 export const CourseDetailsCard: React.FC<CourseDetailsCardProps> = ({
   className,
-  timeDuration,
+  duration,
   lessonsCount,
   level,
   children,
@@ -35,7 +34,7 @@ export const CourseDetailsCard: React.FC<CourseDetailsCardProps> = ({
             <Timer className="text-gray-dark" size={18} />
             Duración:
           </span>
-          <span className="text-gray-dark">{timeDuration || "N/A"}</span>
+          <span className="text-gray-dark">{duration ?? "Por definir"}</span>
         </div>
         <ul className="mt-4 w-full relative rounded-md border  flex justify-between overflow-hidden text-gray-dark">
           <li className="w-full">
@@ -44,7 +43,7 @@ export const CourseDetailsCard: React.FC<CourseDetailsCardProps> = ({
               <span className="leading-none">Lecciones</span>
             </header>
             <p className="flex justify-center w-full bg-gray-100 py-2 font-medium">
-              {lessonsCount} clases
+              {lessonsCount} {lessonsCount === 1 ? "clase" : "clases"}
             </p>
           </li>
           <li>
@@ -59,7 +58,7 @@ export const CourseDetailsCard: React.FC<CourseDetailsCardProps> = ({
               {level ? (
                 <span className="capitalize">{mapLevelToText[level]}</span>
               ) : (
-                "N/A"
+                "Todos"
               )}
             </p>
           </li>

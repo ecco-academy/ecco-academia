@@ -1,52 +1,51 @@
-export interface Course {
-    id: string; //
-    title: string; //
-    description: string; //
-    createdAt: string; //
-    slug: string; //
-    price: number; //
-    imageUrl: string; //
-    instructor: Instructor; //
-    level?: CourseLevel; //
-    shortDescription?: string; //
-    isMain?: boolean; //
-    lessonsCount?: number; //
+import type { Database } from "@/types/database";
 
-    duration?: string;
-    modules?: Module[]; //
-    updatedAt?: string;
-    // category?: string;
-    // reviews?: number;
-    // rating?: number;
-    // isFree?: boolean;
-}
+/** Tipos de la vista: lo que reciben las páginas y componentes, ya sin forma de BD. */
 
-export type CourseLevel = "beginner" | "intermediate" | "advanced";
+export type CourseLevel = Database["public"]["Enums"]["course_level"];
 
 export interface Instructor {
-    id: string;
-    name: string;
-    avatarUrl: string;
-    bio?: string;
-    description?: string;
+  name: string;
+  bio: string | null;
+  description: string | null;
+  avatarUrl: string | null;
 }
 
-export interface Module {
-    id: string;
-    title: string;
-    description: string;
-    number: string;
-    courseId: string;
-    lessons: Lesson[];
+export interface Price {
+  amountCents: number;
+  currency: string;
 }
 
-export interface Lesson {
-    _id: string;
-    title: string;
-    description: string;
-    duration: string;
-    videoUrl: string;
-    courseId: string;
-    moduleId: string;
-    number: string;
+export interface CourseSummary {
+  courseId: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  shortDescription: string | null;
+  coverUrl: string | null;
+  level: CourseLevel | null;
+  instructor: Instructor | null;
+  price: Price | null;
+}
+
+export interface OutlineLesson {
+  id: string;
+  title: string;
+  position: number;
+  durationS: number | null;
+  isPreview: boolean;
+}
+
+export interface OutlineModule {
+  id: string;
+  title: string;
+  position: number;
+  lessons: OutlineLesson[];
+}
+
+export interface CourseDetail extends CourseSummary {
+  modules: OutlineModule[];
+  lessonsCount: number;
+  /** Suma de las duraciones conocidas; null si ninguna lección tiene duración todavía. */
+  totalDurationS: number | null;
 }

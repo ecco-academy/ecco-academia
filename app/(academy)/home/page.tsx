@@ -6,10 +6,10 @@ import {
   coursesSectionContent,
   personalizedServiceContent,
 } from "@/content/home";
-import { getCourses } from "@/app/(academy)/courses/[courseId]/actions";
+import { getFeaturedCourses } from "@/lib/server/catalog";
 
 export default async function HomePage() {
-  const courses = await getCourses();
+  const courses = await getFeaturedCourses();
 
   return (
     <div className="pb-10 lg:pb-20">
