@@ -15,7 +15,7 @@
     "db:new": "supabase migration new",
     "db:diff": "supabase db diff -f",
     "db:types": "supabase gen types typescript --local > types/database.ts",
-    "db:push": "supabase db push"
+    "db:push": "supabase db push --remote"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
