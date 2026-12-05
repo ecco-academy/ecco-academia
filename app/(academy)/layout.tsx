@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "../globals.css";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/server/auth";
 import Header from "@/components/header";
 
 export const metadata: Metadata = {
@@ -13,10 +13,7 @@ export default async function AcademyLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   return (
     <div>

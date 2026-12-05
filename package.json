@@ -8,14 +8,16 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm run build",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:new": "supabase migration new",
     "db:diff": "supabase db diff -f",
     "db:types": "supabase gen types typescript --local > types/database.ts && prettier --write types/database.ts",
-    "db:push": "supabase db push --remote"
+    "db:push": "supabase db push --remote",
+    "test": "vitest run",
+    "db:test": "supabase test db"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
@@ -51,7 +53,8 @@
     "supabase": "^3.5.0",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   },
   "engines": {
     "node": ">=20.9"

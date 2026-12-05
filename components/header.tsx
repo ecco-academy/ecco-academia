@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { LogIn } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
-import { User } from "@supabase/supabase-js";
+import type { SessionUser } from "@/lib/server/auth";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import {
   Popover,
@@ -17,7 +17,7 @@ import { signOut } from "../app/auth/sign-out";
 import { useRouter } from "next/navigation";
 
 export interface HeaderProps {
-  user?: User | null;
+  user?: SessionUser | null;
   className?: string;
 }
 
@@ -65,20 +65,20 @@ const Header: React.FC<HeaderProps> = ({ className, user }) => {
             <PopoverTrigger>
               <div className="text-gray-700 hover:text-gray-900 flex items-center gap-3 hover:bg-transparent cursor-pointer">
                 <span className="text-gray-600 font-medium text-sm">
-                  {user?.user_metadata?.first_name}
+                  {user.fullName}
                 </span>
                 <Avatar className="w-7 h-7">
                   <AvatarImage
                     src={"/user.png"}
-                    alt={user?.user_metadata?.first_name || "User Avatar"}
+                    alt={user.fullName || "Avatar"}
                   />
                 </Avatar>
               </div>
             </PopoverTrigger>
             <PopoverContent className="p-0">
               <UserMenu
-                userEmail={user?.email || ""}
-                userName={user?.user_metadata?.first_name || ""}
+                userEmail={user.email ?? ""}
+                userName={user.fullName}
                 onLogout={handleLogout}
                 menuActions={menuActions}
               />
