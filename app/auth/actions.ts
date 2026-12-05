@@ -1,11 +1,8 @@
 'use server'
 
-
 import { createClient } from '@/lib/supabase/server'
 import {  SignInWithPasswordCredentials, SignUpWithPasswordCredentials } from '@supabase/supabase-js'
 import { AuthResponseDto, LoginResponseDto } from '../../types/auth'
-
-
 
 export async function login(data: SignInWithPasswordCredentials): Promise<LoginResponseDto> {
   const supabase = await createClient()

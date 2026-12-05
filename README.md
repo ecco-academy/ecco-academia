@@ -13,7 +13,7 @@ Los pagos (Stripe) y el video (Mux) se integran en las fases 2 y 3; ya no se usa
 ```bash
 npm install
 cp .env.example .env.local     # rellenar las variables
-npm run db:start               # Supabase local; imprime la URL y la anon key
+npm run db:start               # Supabase local; imprime la URL y la publishable key
 npm run dev                    # http://localhost:3000
 ```
 

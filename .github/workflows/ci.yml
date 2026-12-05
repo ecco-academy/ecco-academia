@@ -11,7 +11,7 @@ jobs:
     env:
       # Valores ficticios: el build no consulta Supabase (todas las páginas con datos son dinámicas).
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy-key
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-dummy-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

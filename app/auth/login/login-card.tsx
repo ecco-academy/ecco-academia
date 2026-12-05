@@ -12,6 +12,7 @@ export function LoginCard({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingLogin, setLoadingLogin] = useState(false);
+  
   const handleLogin = async (data: LoginFormFields) => {
     try {
       setLoadingLogin(true);
