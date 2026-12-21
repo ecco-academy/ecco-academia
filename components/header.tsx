@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import React, { useState } from "react";
-import { LogIn } from "lucide-react";
+import { LayoutDashboard, LogIn } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import type { SessionUser } from "@/lib/server/auth";
@@ -18,10 +18,12 @@ import { useRouter } from "next/navigation";
 
 export interface HeaderProps {
   user?: SessionUser | null;
+  /** Contenido antes del logo, p. ej. el botón del menú lateral en móvil. */
+  leading?: React.ReactNode;
   className?: string;
 }
 
-const Header: React.FC<HeaderProps> = ({ className, user }) => {
+const Header: React.FC<HeaderProps> = ({ className, user, leading }) => {
   const router = useRouter();
   const [openUserMenu, setOpenUserMenu] = useState(false);
 
@@ -39,16 +41,26 @@ const Header: React.FC<HeaderProps> = ({ className, user }) => {
   };
 
   // "Mi cuenta" y "Mis cursos" llegan en la fase 4 (/cuenta).
-  const menuActions: UserMenuAction[] = [];
+  const menuActions: UserMenuAction[] =
+    user?.role === "admin"
+      ? [
+          {
+            label: "Panel de administración",
+            url: "/admin",
+            icon: <LayoutDashboard height={14} />,
+          },
+        ]
+      : [];
 
   return (
     <header
       className={clsx(
-        "flex items-center justify-between px-4 md:px-8 lg:px-10 py-2 rounded-b-3xl bg-white fixed top-0 z-50 shadow-xs min-h-10 lg:min-h-12 w-full",
-        className
+        "flex items-center justify-between px-4 md:px-8 lg:px-10 h-14 bg-white fixed top-0 z-50 shadow-xs w-full",
+        className,
       )}
     >
-      <div className="flex items-center">
+      <div className="flex items-center gap-2">
+        {leading}
         <Link href={"/home"}>
           <Image
             src="/logo.png"
@@ -64,7 +76,7 @@ const Header: React.FC<HeaderProps> = ({ className, user }) => {
           <Popover open={openUserMenu} onOpenChange={handleOpenUserMenu}>
             <PopoverTrigger>
               <div className="text-gray-700 hover:text-gray-900 flex items-center gap-3 hover:bg-transparent cursor-pointer">
-                <span className="text-gray-600 font-medium text-sm">
+                <span className="text-gray-dark font-medium text-sm">
                   {user.fullName}
                 </span>
                 <Avatar className="w-7 h-7">

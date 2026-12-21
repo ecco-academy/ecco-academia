@@ -23,11 +23,11 @@ export const PersonalizedAdviceCard: React.FC<PersonalizedAdviceCardProps> = ({
   return (
     <div
       className={clsx(
-        "rounded-xl px-7 py-5 h-fit bg-gradient-to-br from-primary/10 to-primary/15 shadow-xs w-full",
+        "rounded-lg px-7 py-5 h-fit bg-gradient-to-br from-primary/10 to-primary/15 shadow-xs w-full",
         className
       )}
     >
-      <h2 className="text-xl font-bold text-gray-600 lg:text-2xl">{title}</h2>
+      <h2 className="text-xl font-bold text-heading lg:text-2xl">{title}</h2>
       <span className="text-primary-dark font-semibold mb-4 block">
         {duration} <span className="text-xs font-medium ms-2">{method}</span>
       </span>

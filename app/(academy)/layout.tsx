@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description: "Academia de masaje y bienestar",
 };
 
+/** Páginas de la academia: cabecera superior fija (h-14). */
 export default async function AcademyLayout({
   children,
 }: Readonly<{
@@ -18,7 +19,7 @@ export default async function AcademyLayout({
   return (
     <div>
       <Header user={user} />
-      {children}
+      <main className="pt-14">{children}</main>
     </div>
   );
 }

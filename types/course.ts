@@ -24,6 +24,10 @@ export interface CourseSummary {
   shortDescription: string | null;
   coverUrl: string | null;
   level: CourseLevel | null;
+  /** Id del vídeo de presentación en YouTube. */
+  trailerYoutubeId: string | null;
+  /** Lo que se aprende en el curso, una frase por elemento. */
+  learningOutcomes: string[];
   instructor: Instructor | null;
   price: Price | null;
 }
@@ -39,6 +43,7 @@ export interface OutlineLesson {
 export interface OutlineModule {
   id: string;
   title: string;
+  description: string | null;
   position: number;
   lessons: OutlineLesson[];
 }

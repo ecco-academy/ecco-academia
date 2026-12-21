@@ -15,7 +15,7 @@ export default async function CoursePaymentPage({
   if (!course) notFound();
 
   return (
-    <div className="max-w-screen-full mx-auto pt-16 lg:pt-20 px-4">
+    <div className="max-w-screen-full mx-auto pt-6 lg:pt-10 px-4 lg:px-8">
       <CourseBreadcrumb
         courseTitle={course.title}
         courseHref={`/courses/${course.slug}/details`}
@@ -23,7 +23,7 @@ export default async function CoursePaymentPage({
         className="mb-8 lg:mb-12"
       />
       <div className="max-w-2xl mx-auto space-y-4">
-        <h1 className="text-2xl font-bold text-gray-dark">{course.title}</h1>
+        <h1 className="text-2xl font-bold text-heading">{course.title}</h1>
         {course.price && (
           <p className="text-3xl font-semibold text-gray-dark">
             {formatPrice(course.price.amountCents, course.price.currency)}
@@ -31,8 +31,8 @@ export default async function CoursePaymentPage({
         )}
         {/* Fase 3: aquí irá el botón que abre Stripe Checkout. */}
         <Alert>
-          Estamos preparando el nuevo sistema de pago. Muy pronto podrás
-          comprar el curso desde aquí.
+          Estamos preparando el nuevo sistema de pago. Muy pronto podrás comprar
+          el curso desde aquí.
         </Alert>
       </div>
     </div>

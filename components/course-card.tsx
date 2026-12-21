@@ -34,7 +34,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, className }) => 
 
       <div className="p-4 md:p-6 px-6 md:px-8 pb-6 flex flex-col justify-between w-full">
         <div>
-          <h2 className="text-xl font-bold text-gray-dark lg:text-2xl mb-2">
+          <h2 className="text-xl font-bold text-heading lg:text-2xl mb-2">
             {/* El enlace cubre toda la tarjeta (after:absolute). */}
             <Link href={href} className="after:absolute after:inset-0">
               {course.title}

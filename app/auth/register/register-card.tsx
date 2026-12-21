@@ -53,7 +53,7 @@ export function RegisterCard({ redirectTo }: { redirectTo: string }) {
           height={32}
           className="mx-auto mb-2"
         />
-        <h2 className="text-2xl font-bold mb-2 text-center text-gray-dark">
+        <h2 className="text-2xl font-bold mb-2 text-center text-heading">
           Crear cuenta
         </h2>
         <p className="text-sm text-gray-600 mb-7">

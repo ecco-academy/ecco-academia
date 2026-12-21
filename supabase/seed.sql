@@ -50,8 +50,7 @@ insert into public.entitlements (user_id, product_id, source, order_id, starts_a
 values ('5eed0000-0000-4000-8000-00000000000b', 'e0000000-0000-4000-8000-000000000001', 'order',
         '5eed0000-0000-4000-8000-000000000601', now() - interval '3 days');
 
--- Algo de progreso: la alumna terminó la bienvenida y va por la mitad de la tercera clase.
+-- Algo de progreso: la alumna terminó la primera clase y va por la mitad de la segunda.
 insert into public.lesson_progress (user_id, lesson_id, position_s, max_watched_s, completed_at) values
-  ('5eed0000-0000-4000-8000-00000000000b', 'e0000000-0000-4000-8000-000000000101', 0,   300, now() - interval '2 days'),
   ('5eed0000-0000-4000-8000-00000000000b', 'e0000000-0000-4000-8000-000000000102', 0,   240, now() - interval '2 days'),
   ('5eed0000-0000-4000-8000-00000000000b', 'e0000000-0000-4000-8000-000000000201', 180, 180, null);

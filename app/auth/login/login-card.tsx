@@ -48,7 +48,7 @@ export function LoginCard({ redirectTo }: { redirectTo: string }) {
           height={32}
           className="mx-auto mb-2"
         />
-        <h2 className="text-2xl font-bold mb-2 text-center text-gray-dark">
+        <h2 className="text-2xl font-bold mb-2 text-center text-heading">
           Iniciar Sesión
         </h2>
         <p className="text-sm text-gray-600 mb-7">

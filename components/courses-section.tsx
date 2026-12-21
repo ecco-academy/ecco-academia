@@ -22,7 +22,7 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
       )}
     >
       <div className="flex items-end justify-between w-full mb-4 lg:mb-5">
-        <h1 className="font-semibold text-gray-base text-[22px] lg:text-2xl">
+        <h1 className="font-semibold text-heading text-[22px] lg:text-2xl">
           {title}
         </h1>
       </div>

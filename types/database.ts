@@ -39,10 +39,12 @@ export type Database = {
           created_at: string;
           id: string;
           instructor_id: string | null;
+          learning_outcomes: string[];
           level: Database["public"]["Enums"]["course_level"] | null;
           product_id: string;
           short_description: string | null;
           trailer_playback_id: string | null;
+          trailer_youtube_id: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -50,20 +52,24 @@ export type Database = {
           created_at?: string;
           id?: string;
           instructor_id?: string | null;
+          learning_outcomes?: string[];
           level?: Database["public"]["Enums"]["course_level"] | null;
           product_id: string;
           short_description?: string | null;
           trailer_playback_id?: string | null;
+          trailer_youtube_id?: string | null;
           updated_at?: string;
         };
         Update: {
           created_at?: string;
           id?: string;
           instructor_id?: string | null;
+          learning_outcomes?: string[];
           level?: Database["public"]["Enums"]["course_level"] | null;
           product_id?: string;
           short_description?: string | null;
           trailer_playback_id?: string | null;
+          trailer_youtube_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -597,6 +603,7 @@ export type Database = {
           lesson_id: string;
           lesson_position: number;
           lesson_title: string;
+          module_description: string | null;
           module_id: string;
           module_position: number;
           module_title: string;

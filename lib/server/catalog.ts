@@ -1,17 +1,23 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { CourseDetail, CourseSummary, OutlineModule } from "@/types/course";
+import type {
+  CourseDetail,
+  CourseSummary,
+  OutlineModule,
+} from "@/types/course";
 
 /**
  * Catálogo público. RLS ya filtra lo no publicado; aun así se filtra por
  * status para que el admin (que ve borradores) vea lo mismo que un visitante.
  */
 
+// `*` en courses: así la web sigue funcionando si se despliega antes que la
+// migración que añade learning_outcomes.
 const PRODUCT_WITH_COURSE = `
   slug, title, description, cover_url,
   prices ( amount_cents, currency, is_active ),
   courses!inner (
-    id, short_description, level,
+    *,
     instructors ( name, bio, description, avatar_url )
   )
 ` as const;
@@ -26,7 +32,14 @@ type ProductRow = {
     id: string;
     short_description: string | null;
     level: CourseSummary["level"];
-    instructors: { name: string; bio: string | null; description: string | null; avatar_url: string | null } | null;
+    trailer_youtube_id: string | null;
+    learning_outcomes?: string[];
+    instructors: {
+      name: string;
+      bio: string | null;
+      description: string | null;
+      avatar_url: string | null;
+    } | null;
   };
 };
 
@@ -41,6 +54,8 @@ function toSummary(row: ProductRow): CourseSummary {
     shortDescription: row.courses.short_description,
     coverUrl: row.cover_url,
     level: row.courses.level,
+    trailerYoutubeId: row.courses.trailer_youtube_id,
+    learningOutcomes: row.courses.learning_outcomes ?? [],
     instructor: instructor
       ? {
           name: instructor.name,
@@ -49,7 +64,9 @@ function toSummary(row: ProductRow): CourseSummary {
           avatarUrl: instructor.avatar_url,
         }
       : null,
-    price: price ? { amountCents: price.amount_cents, currency: price.currency } : null,
+    price: price
+      ? { amountCents: price.amount_cents, currency: price.currency }
+      : null,
   };
 }
 
@@ -65,12 +82,15 @@ export async function getFeaturedCourses(): Promise<CourseSummary[]> {
     .order("created_at", { ascending: true })
     .overrideTypes<ProductRow[], { merge: false }>();
 
-  if (error) throw new Error(`No se pudieron cargar los cursos: ${error.message}`);
+  if (error)
+    throw new Error(`No se pudieron cargar los cursos: ${error.message}`);
   return data.map(toSummary);
 }
 
 /** Ficha completa de un curso publicado, con su temario. null si no existe. */
-export async function getCourseBySlug(slug: string): Promise<CourseDetail | null> {
+export async function getCourseBySlug(
+  slug: string,
+): Promise<CourseDetail | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("products")
@@ -93,7 +113,9 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
     ...summary,
     modules,
     lessonsCount: lessons.length,
-    totalDurationS: known.length ? known.reduce((sum, l) => sum + (l.durationS ?? 0), 0) : null,
+    totalDurationS: known.length
+      ? known.reduce((sum, l) => sum + (l.durationS ?? 0), 0)
+      : null,
   };
 }
 
@@ -102,7 +124,9 @@ async function getOutline(courseId: string): Promise<OutlineModule[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("course_outline")
-    .select("module_id, module_title, module_position, lesson_id, lesson_title, lesson_position, duration_s, is_preview")
+    .select(
+      "module_id, module_title, module_position, lesson_id, lesson_title, lesson_position, duration_s, is_preview, module_description",
+    )
     .eq("course_id", courseId)
     .order("module_position")
     .order("lesson_position");
@@ -113,7 +137,13 @@ async function getOutline(courseId: string): Promise<OutlineModule[]> {
   for (const row of data) {
     let mod = modules.get(row.module_id);
     if (!mod) {
-      mod = { id: row.module_id, title: row.module_title, position: row.module_position, lessons: [] };
+      mod = {
+        id: row.module_id,
+        title: row.module_title,
+        description: row.module_description,
+        position: row.module_position,
+        lessons: [],
+      };
       modules.set(row.module_id, mod);
     }
     mod.lessons.push({
