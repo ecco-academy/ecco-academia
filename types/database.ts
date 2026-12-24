@@ -241,6 +241,7 @@ export type Database = {
       };
       lessons: {
         Row: {
+          content: string | null;
           course_id: string;
           created_at: string;
           description: string | null;
@@ -259,6 +260,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          content?: string | null;
           course_id: string;
           created_at?: string;
           description?: string | null;
@@ -276,6 +278,7 @@ export type Database = {
           video_status?: Database["public"]["Enums"]["video_status"];
         };
         Update: {
+          content?: string | null;
           course_id?: string;
           created_at?: string;
           description?: string | null;

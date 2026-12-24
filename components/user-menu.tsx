@@ -42,6 +42,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
             <Link
               key={index}
               href={action.url}
+              onClick={action.onClick}
               className="flex items-center gap-1 px-3 py-2 text-left hover:bg-gray-100"
             >
               {action.icon && (

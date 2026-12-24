@@ -43,6 +43,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-primary-dark: var(--primary-dark);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-mid: var(--primary-mid);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -55,14 +57,18 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.9800 0.0001 219.0);
-  --foreground: oklch(36% 0.000 0);
+  --background: oklch(0.98 0.0001 219);
+  --foreground: oklch(36% 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
   --primary: oklch(0.8076 0.1257 203.5);
   --primary-dark: oklch(70.95% 0.121 206.68);
+  /* Turquesa oscuro: fondos con texto blanco y títulos de color. */
+  --primary-deep: oklch(0.48 0.085 211);
+  /* Fondo de las franjas del reproductor, con texto blanco. */
+  --primary-mid: oklch(0.6 0.1 207);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.7555 0.1873 70.21);
   --secondary-foreground: oklch(0.208 0.042 265.755);
@@ -73,7 +79,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   /* Títulos: más negro que el texto normal. */
   --text-heading: oklch(29% 0 0);
-  --text-dark: oklch(36% 0.000 0);
+  --text-dark: oklch(36% 0 0);
   --text-soft: oklch(0.46 0.0001 262.6);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
@@ -91,8 +97,7 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --container-screen-full: 1080px 
-
+  --container-screen-full: 1080px;
 }
 
 .dark {
@@ -104,7 +109,7 @@
   --popover-foreground: oklch(0.984 0.003 247.858);
   --primary: oklch(0.8076 0.1257 203.5);
   --primary-dark: oklch(73.44% 0.104 203.95)
-  --primary-foreground: oklch(0.208 0.042 265.755);
+    --primary-foreground: oklch(0.208 0.042 265.755);
   --secondary: oklch(0.7555 0.1873 70.21);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);
@@ -152,4 +157,28 @@
   body {
     @apply bg-background text-base text-foreground;
   }
+}
+
+/* Panel de administración: botones rectangulares y el principal en negro. */
+.admin {
+  /* Grises neutros: los bordes de la web tiran a azul. */
+  --border: oklch(0.915 0 0);
+  --input: oklch(0.9 0 0);
+}
+.admin [data-slot="button"] {
+  box-shadow: none;
+  border-radius: 6px;
+}
+.admin [data-slot="button"].border {
+  background-color: white;
+  color: var(--text-heading);
+}
+.admin [data-slot="button"].border:hover {
+  background-color: oklch(0.96 0 0);
+}
+.admin [data-slot="button"].bg-primary-dark {
+  background-color: oklch(0.23 0 0);
+}
+.admin [data-slot="button"].bg-primary-dark:hover {
+  background-color: oklch(0.34 0 0);
 }

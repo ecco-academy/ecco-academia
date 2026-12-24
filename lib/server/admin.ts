@@ -23,27 +23,59 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   const supabase = await createClient();
   const nowIso = new Date().toISOString();
 
-  const count = async (query: PromiseLike<{ count: number | null; error: { message: string } | null }>) => {
+  const count = async (
+    query: PromiseLike<{
+      count: number | null;
+      error: { message: string } | null;
+    }>,
+  ) => {
     const { count, error } = await query;
-    if (error) throw new Error(`No se pudo cargar el resumen: ${error.message}`);
+    if (error)
+      throw new Error(`No se pudo cargar el resumen: ${error.message}`);
     return count ?? 0;
   };
 
-  const [students, access, published, drafts, noVideo, products] = await Promise.all([
-    count(supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student")),
-    count(
-      supabase
-        .from("entitlements")
-        .select("*", { count: "exact", head: true })
-        .is("revoked_at", null)
-        .lte("starts_at", nowIso)
-        .or(`ends_at.is.null,ends_at.gt.${nowIso}`),
-    ),
-    count(supabase.from("lessons").select("*", { count: "exact", head: true }).eq("status", "published")),
-    count(supabase.from("lessons").select("*", { count: "exact", head: true }).eq("status", "draft")),
-    count(supabase.from("lessons").select("*", { count: "exact", head: true }).neq("video_status", "ready")),
-    count(supabase.from("products").select("*", { count: "exact", head: true }).eq("status", "published")),
-  ]);
+  const [students, access, published, drafts, noVideo, products] =
+    await Promise.all([
+      count(
+        supabase
+          .from("profiles")
+          .select("*", { count: "exact", head: true })
+          .eq("role", "student"),
+      ),
+      count(
+        supabase
+          .from("entitlements")
+          .select("*", { count: "exact", head: true })
+          .is("revoked_at", null)
+          .lte("starts_at", nowIso)
+          .or(`ends_at.is.null,ends_at.gt.${nowIso}`),
+      ),
+      count(
+        supabase
+          .from("lessons")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "published"),
+      ),
+      count(
+        supabase
+          .from("lessons")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "draft"),
+      ),
+      count(
+        supabase
+          .from("lessons")
+          .select("*", { count: "exact", head: true })
+          .neq("video_status", "ready"),
+      ),
+      count(
+        supabase
+          .from("products")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "published"),
+      ),
+    ]);
 
   return {
     students,

@@ -41,3 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+
+# vídeo de muestra local (pesa más de lo que admite GitHub)
+/public/clase-ejemplo.mp4

@@ -9,8 +9,10 @@ export function SignOutButton() {
   return (
     <Button
       variant="ghost"
-      size="sm"
-      className="justify-start text-gray-base"
+      size="icon"
+      aria-label="Cerrar sesión"
+      title="Cerrar sesión"
+      className="size-8 shrink-0 border bg-white text-gray-base"
       onClick={async () => {
         await signOut();
         router.push("/home");
@@ -18,7 +20,6 @@ export function SignOutButton() {
       }}
     >
       <LogOut size={14} aria-hidden />
-      Cerrar sesión
     </Button>
   );
 }

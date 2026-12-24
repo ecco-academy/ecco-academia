@@ -18,7 +18,7 @@ export function CourseRating({ average }: { average: number }) {
   }).format(average);
 
   return (
-    <div className="mb-4 flex items-center gap-2 text-gray-dark">
+    <div className="flex items-center gap-2 text-gray-dark">
       {/* Las estrellas llenas se recortan a la nota: 4,8 llena el 96 %. */}
       <span
         role="img"

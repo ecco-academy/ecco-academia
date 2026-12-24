@@ -1,17 +1,14 @@
 import Link from "next/link";
-import { SquarePlay } from "lucide-react";
+import { FreeBadge } from "@/components/free-badge";
+import { LessonStatus } from "@/components/lesson-status";
+import { ModuleHeading } from "@/components/module-heading";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { formatDuration } from "@/lib/format";
 import type { CourseDetail, OutlineLesson } from "@/types/course";
-
-/** Suma de las duraciones conocidas del módulo, en segundos. */
-const moduleDurationS = (lessons: OutlineLesson[]) =>
-  lessons.reduce((sum, l) => sum + (l.durationS ?? 0), 0);
 
 /** Segundos a minutos en texto: 417 → "7 minutos" (mínimo 1). */
 const formatMinutes = (seconds: number) => {
@@ -27,18 +24,25 @@ const formatMinutes = (seconds: number) => {
 export function CourseContent({
   course,
   lessonHref,
+  completedIds,
+  canWatchAll,
 }: {
   course: Pick<CourseDetail, "modules">;
   /** A dónde lleva cada clase al hacer clic. */
-  lessonHref: (lessonId: string) => string;
+  lessonHref: (lesson: OutlineLesson) => string;
+  completedIds: string[];
+  /** Sin acceso al curso solo se abren las clases de muestra. */
+  canWatchAll: boolean;
 }) {
+  const done = new Set(completedIds);
+
   return (
     <section aria-labelledby="modulos-del-curso" className="mt-8">
       <h2
         id="modulos-del-curso"
         className="mb-4 text-xl font-semibold text-heading"
       >
-        Módulos del curso
+        Contenido del curso
       </h2>
       {course.modules.length === 0 ? (
         <p className="text-gray-base">El contenido se publicará pronto.</p>
@@ -51,22 +55,7 @@ export function CourseContent({
             <AccordionItem key={module.id} value={module.id}>
               {/* Dentro de un botón solo caben <span>; el <h3> lo pone Radix. */}
               <AccordionTrigger className="group/trigger items-center py-6 hover:no-underline data-[state=open]:pb-3 [&>svg]:translate-y-0 [&>svg]:text-primary-dark">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-semibold text-heading">
-                    {module.title}
-                  </span>
-                  <span className="mt-1 flex items-center gap-2 text-sm font-normal text-muted-foreground">
-                    <span>Módulo {i + 1}</span>
-                    {moduleDurationS(module.lessons) > 0 && (
-                      <>
-                        <span aria-hidden>•</span>
-                        <span>
-                          {formatDuration(moduleDurationS(module.lessons))}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                </span>
+                <ModuleHeading module={module} number={i + 1} />
                 <span className="-mr-2.5 hidden shrink-0 font-semibold text-primary-dark opacity-0 transition-opacity group-hover/trigger:opacity-100 group-focus-visible/trigger:opacity-100 sm:inline">
                   Detalles del módulo
                 </span>
@@ -84,13 +73,12 @@ export function CourseContent({
                   {module.lessons.map((lesson) => (
                     <li key={lesson.id}>
                       <Link
-                        href={lessonHref(lesson.id)}
+                        href={lessonHref(lesson)}
                         className="flex items-start gap-3 rounded transition-colors hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <SquarePlay
-                          className="mt-0.5 size-5 shrink-0 text-primary-dark"
-                          strokeWidth={1.5}
-                          aria-hidden
+                        <LessonStatus
+                          isDone={done.has(lesson.id)}
+                          isLocked={!canWatchAll && !lesson.isPreview}
                         />
                         <span>
                           {lesson.title}
@@ -104,11 +92,7 @@ export function CourseContent({
                               </span>
                             </>
                           )}
-                          {lesson.isPreview && (
-                            <span className="ml-2 inline-block rounded bg-primary px-1.5 text-[11px] leading-4 font-medium text-primary-foreground">
-                              Gratis
-                            </span>
-                          )}
+                          {!canWatchAll && lesson.isPreview && <FreeBadge />}
                         </span>
                       </Link>
                     </li>

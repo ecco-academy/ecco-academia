@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/server/auth";
 
@@ -6,14 +7,14 @@ import { getSessionUser } from "@/lib/server/auth";
  * ¿Puede el usuario actual ver este producto? Delega en la función SQL
  * has_access(), la misma que usan las políticas RLS: una sola regla.
  */
-export async function hasAccess(productId: string): Promise<boolean> {
+export const hasAccess = cache(async (productId: string): Promise<boolean> => {
   const user = await getSessionUser();
   if (!user) return false;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("has_access", { p_product: productId });
   if (error) throw new Error(`No se pudo comprobar el acceso: ${error.message}`);
   return data === true;
-}
+});
 
 export interface MyCourse {
   productId: string;

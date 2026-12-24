@@ -1,23 +1,28 @@
-import { Check } from "lucide-react";
+import { Sprout } from "lucide-react";
 
-/** «Qué vas a aprender»: no se muestra si el curso no tiene la lista rellena. */
+/** «Lo que aprenderás»: no se muestra si el curso no tiene la lista rellena. */
 export function CourseOutcomes({ outcomes }: { outcomes: string[] }) {
   if (outcomes.length === 0) return null;
 
   return (
-    <section aria-labelledby="que-vas-a-aprender" className="mt-8">
+    <section aria-labelledby="lo-que-aprenderas" className="mt-8">
       <h2
-        id="que-vas-a-aprender"
+        id="lo-que-aprenderas"
         className="mb-4 text-xl font-semibold text-heading"
       >
-        Qué vas a aprender en este curso
+        Lo que aprenderás
       </h2>
-      <ul className="grid gap-x-8 gap-y-4 rounded-lg border bg-card px-4 py-6 sm:grid-cols-2 sm:px-8">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {outcomes.map((outcome) => (
-          <li key={outcome} className="flex items-start gap-3 text-gray-dark">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-dark/80">
-              <Check className="size-4" strokeWidth={1.75} aria-hidden />
-            </span>
+          <li
+            key={outcome}
+            className="flex items-center gap-3 rounded-lg border bg-card p-4 text-gray-dark"
+          >
+            <Sprout
+              className="size-5 shrink-0 text-primary-dark/80"
+              strokeWidth={1.75}
+              aria-hidden
+            />
             {outcome}
           </li>
         ))}

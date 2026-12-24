@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import React, { useState } from "react";
-import { LayoutDashboard, LogIn } from "lucide-react";
+import { BookOpen, LayoutDashboard, LogIn } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import type { SessionUser } from "@/lib/server/auth";
@@ -40,7 +40,6 @@ const Header: React.FC<HeaderProps> = ({ className, user, leading }) => {
     }
   };
 
-  // "Mi cuenta" y "Mis cursos" llegan en la fase 4 (/cuenta).
   const menuActions: UserMenuAction[] =
     user?.role === "admin"
       ? [
@@ -48,9 +47,17 @@ const Header: React.FC<HeaderProps> = ({ className, user, leading }) => {
             label: "Panel de administración",
             url: "/admin",
             icon: <LayoutDashboard height={14} />,
+            onClick: () => setOpenUserMenu(false),
           },
         ]
-      : [];
+      : [
+          {
+            label: "Mis cursos",
+            url: "/cuenta/cursos",
+            icon: <BookOpen height={14} />,
+            onClick: () => setOpenUserMenu(false),
+          },
+        ];
 
   return (
     <header

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/server/auth";
 import { applyManualCompletion, applyPlayback, type ProgressState } from "@/lib/server/progress-rules";
@@ -66,7 +67,7 @@ export async function setLessonCompleted(lessonId: string, completed: boolean): 
 }
 
 /** Progreso del usuario actual en todas las lecciones de un curso. */
-export async function getCourseLessonProgress(courseId: string): Promise<LessonProgress[]> {
+export const getCourseLessonProgress = cache(async (courseId: string): Promise<LessonProgress[]> => {
   const user = await requireUser("/home");
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -81,4 +82,4 @@ export async function getCourseLessonProgress(courseId: string): Promise<LessonP
     maxWatchedS: r.max_watched_s,
     completedAt: r.completed_at,
   }));
-}
+});

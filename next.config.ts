@@ -20,8 +20,14 @@ function supabaseUrl(): URL {
 const url = supabaseUrl();
 
 const nextConfig: NextConfig = {
+  // Los .md de las clases se leen en el servidor: hay que incluirlos al desplegar.
+  outputFileTracingIncludes: {
+    "/aprender/**": ["./content/clases/**/*.md"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Solo con el Supabase local: por defecto Next no optimiza imágenes de IPs privadas.
+    dangerouslyAllowLocalIP: ["127.0.0.1", "localhost"].includes(url.hostname),
     remotePatterns: [
       {
         protocol: url.protocol.replace(":", "") as "http" | "https",

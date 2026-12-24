@@ -17,6 +17,7 @@ export interface Price {
 }
 
 export interface CourseSummary {
+  productId: string;
   courseId: string;
   slug: string;
   title: string;

@@ -4,7 +4,7 @@
 -- por eso las consultas de lecciones filtran por el curso de test.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(38);
 
 -- ---------------------------------------------------------------- datos ----
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -47,6 +47,7 @@ select is((select role::text from public.profiles where id = 'f0000000-0000-4000
 select is((select course_id from public.lessons where id = 'f0000000-0000-4000-8000-000000000502'),
   'f0000000-0000-4000-8000-000000000301'::uuid, 'la lección hereda course_id de su módulo');
 select hasnt_column('public', 'course_outline', 'mux_playback_id', 'el temario público no expone ids de video');
+select hasnt_column('public', 'course_outline', 'content', 'el temario público no expone el texto de las clases');
 
 -- ------------------------------------------------------------ visitante ----
 set local role anon;
@@ -93,6 +94,9 @@ select lives_ok(
   $$update public.profiles set full_name = 'Nuevo nombre' where id = 'f0000000-0000-4000-8000-00000000000c'$$,
   'sin pago: puede cambiar su nombre');
 select throws_ok($$select * from public.admin_list_users()$$, '42501', null, 'sin pago: no puede listar usuarios');
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('images', 'portadas/intruso.png')$$,
+  '42501', null, 'sin pago: no puede subir imágenes');
 select is((select count(*)::int from public.revenue_monthly), 0, 'sin pago: no ve ingresos');
 reset role;
 
@@ -138,6 +142,12 @@ select lives_ok(
   $$insert into public.entitlements (user_id, product_id, source, granted_by, note) values
     ('f0000000-0000-4000-8000-00000000000c', 'f0000000-0000-4000-8000-000000000101', 'manual', 'f0000000-0000-4000-8000-00000000000a', 'cortesía')$$,
   'admin: da acceso a mano');
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name) values ('images', 'portadas/test.png')$$,
+  'admin: sube imágenes');
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('otro', 'test.png')$$,
+  '42501', null, 'admin: solo en el almacén de imágenes');
 select throws_ok(
   $$update public.profiles set role = 'student' where id = 'f0000000-0000-4000-8000-00000000000b'$$,
   '42501', null, 'admin: tampoco cambia roles desde la API (solo SQL o clave secreta)');

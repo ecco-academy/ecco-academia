@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CourseDetail,
@@ -14,7 +15,7 @@ import type {
 // `*` en courses: así la web sigue funcionando si se despliega antes que la
 // migración que añade learning_outcomes.
 const PRODUCT_WITH_COURSE = `
-  slug, title, description, cover_url,
+  id, slug, title, description, cover_url,
   prices ( amount_cents, currency, is_active ),
   courses!inner (
     *,
@@ -23,6 +24,7 @@ const PRODUCT_WITH_COURSE = `
 ` as const;
 
 type ProductRow = {
+  id: string;
   slug: string;
   title: string;
   description: string | null;
@@ -47,6 +49,7 @@ function toSummary(row: ProductRow): CourseSummary {
   const price = row.prices.find((p) => p.is_active) ?? null;
   const instructor = row.courses.instructors;
   return {
+    productId: row.id,
     courseId: row.courses.id,
     slug: row.slug,
     title: row.title,
@@ -87,37 +90,40 @@ export async function getFeaturedCourses(): Promise<CourseSummary[]> {
   return data.map(toSummary);
 }
 
-/** Ficha completa de un curso publicado, con su temario. null si no existe. */
-export async function getCourseBySlug(
-  slug: string,
-): Promise<CourseDetail | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select(PRODUCT_WITH_COURSE)
-    .eq("kind", "course")
-    .eq("status", "published")
-    .eq("slug", slug)
-    .overrideTypes<ProductRow[], { merge: false }>();
+/**
+ * Ficha completa de un curso publicado, con su temario. null si no existe.
+ * Se consulta una vez por petición aunque la pidan el layout y la página.
+ */
+export const getCourseBySlug = cache(
+  async (slug: string): Promise<CourseDetail | null> => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select(PRODUCT_WITH_COURSE)
+      .eq("kind", "course")
+      .eq("status", "published")
+      .eq("slug", slug)
+      .overrideTypes<ProductRow[], { merge: false }>();
 
-  if (error) throw new Error(`No se pudo cargar el curso: ${error.message}`);
-  const row = data[0];
-  if (!row) return null;
+    if (error) throw new Error(`No se pudo cargar el curso: ${error.message}`);
+    const row = data[0];
+    if (!row) return null;
 
-  const summary = toSummary(row);
-  const modules = await getOutline(summary.courseId);
-  const lessons = modules.flatMap((m) => m.lessons);
-  const known = lessons.filter((l) => l.durationS != null);
+    const summary = toSummary(row);
+    const modules = await getOutline(summary.courseId);
+    const lessons = modules.flatMap((m) => m.lessons);
+    const known = lessons.filter((l) => l.durationS != null);
 
-  return {
-    ...summary,
-    modules,
-    lessonsCount: lessons.length,
-    totalDurationS: known.length
-      ? known.reduce((sum, l) => sum + (l.durationS ?? 0), 0)
-      : null,
-  };
-}
+    return {
+      ...summary,
+      modules,
+      lessonsCount: lessons.length,
+      totalDurationS: known.length
+        ? known.reduce((sum, l) => sum + (l.durationS ?? 0), 0)
+        : null,
+    };
+  },
+);
 
 /** Temario público (vista course_outline: sin ids de video). */
 async function getOutline(courseId: string): Promise<OutlineModule[]> {
