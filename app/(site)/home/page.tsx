@@ -6,17 +6,24 @@ import {
   coursesSectionContent,
   personalizedServiceContent,
 } from "@/content/home";
-import { getFeaturedCourses } from "@/lib/server/catalog";
+import { getCourseBySlug, getFeaturedCourses } from "@/lib/server/catalog";
 
 export default async function HomePage() {
-  const courses = await getFeaturedCourses();
+  const featured = await getFeaturedCourses();
+  const details = await Promise.all(
+    featured.map((course) => getCourseBySlug(course.slug)),
+  );
+  const courses = details.filter((course) => course !== null);
 
   return (
     <div className="pb-10 lg:pb-20">
-      <BannerSection {...bannerSectionContent} />
+      <BannerSection {...bannerSectionContent} course={courses[0] ?? null} />
       <div className="max-w-screen-full mx-auto">
-        <CoursesSection {...coursesSectionContent} courses={courses} />
-        <div className="p-4 pt-2">
+        <CoursesSection
+          {...coursesSectionContent}
+          courses={courses}
+        />
+        <div className="p-4 pt-6 lg:pt-10">
           <PersonalizedAdviceCard {...personalizedServiceContent} />
         </div>
       </div>
