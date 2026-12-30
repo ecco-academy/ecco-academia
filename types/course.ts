@@ -41,6 +41,17 @@ export interface OutlineLesson {
   isPreview: boolean;
 }
 
+/** De dónde sale el vídeo de una clase. */
+export type LessonVideoSource =
+  | {
+      type: "mux";
+      playbackId: string;
+      /** Firmas temporales: sin ellas Mux no sirve nada. */
+      tokens: { playback?: string; thumbnail?: string; storyboard?: string };
+    }
+  /** Archivo de muestra, solo en desarrollo. */
+  | { type: "file"; src: string };
+
 export interface OutlineModule {
   id: string;
   title: string;

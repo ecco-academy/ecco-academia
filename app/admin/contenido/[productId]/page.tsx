@@ -60,7 +60,6 @@ export default async function EditCoursePage({
               productId={course.productId}
               module={module}
               number={i + 1}
-              isLast={i === course.modules.length - 1}
             />
           ))}
           <Panel title="Añadir módulo">
@@ -74,6 +73,7 @@ export default async function EditCoursePage({
                 label="Descripción (opcional)"
                 name="description"
                 rows={2}
+                maxLength={5000}
               />
             </AdminForm>
           </Panel>
@@ -104,12 +104,14 @@ export default async function EditCoursePage({
               label="Descripción"
               name="description"
               rows={5}
+              maxLength={5000}
               defaultValue={course.description ?? ""}
             />
             <TextareaField
               label="Qué vas a aprender"
               name="learning_outcomes"
               rows={7}
+              maxLength={2000}
               defaultValue={course.learningOutcomes.join("\n")}
               hint="Una frase por línea."
             />
@@ -124,6 +126,7 @@ export default async function EditCoursePage({
             <TextField
               label="Vídeo de presentación (YouTube)"
               name="trailer"
+              maxLength={200}
               defaultValue={
                 course.trailerYoutubeId
                   ? `https://youtu.be/${course.trailerYoutubeId}`
@@ -155,6 +158,7 @@ export default async function EditCoursePage({
               <TextField
                 label="Precio"
                 name="price"
+                maxLength={12}
                 inputMode="decimal"
                 defaultValue={
                   course.price

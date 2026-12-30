@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { signUp } from "@/app/auth/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { RegisterForm, RegisterFormFields } from "@/components/register-form";
+import { VerifyEmailNotice } from "@/components/verify-email-notice";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,35 +14,54 @@ export function RegisterCard({ redirectTo }: { redirectTo: string }) {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingRegister, setLoadingRegister] = useState(false);
+  /** Correo al que se ha enviado el enlace de verificación. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const handleRegister = async (data: RegisterFormFields) => {
     try {
       setLoadingRegister(true);
-      const res = await signUp({
-        email: data.email,
-        password: data.password,
-        options: {
-          data: {
-            first_name: data.userName,
-          },
-        },
-      });
+      setErrorMessage(null);
+      const res = await signUp(
+        { name: data.userName, email: data.email, password: data.password },
+        redirectTo,
+      );
       if (res.error) {
-        setErrorMessage(res.error.message);
+        setErrorMessage(res.error);
         return;
       }
-      if (res.data.user) {
-        router.push(redirectTo);
-        router.refresh();
+      if (res.needsVerification) {
+        setSentTo(data.email);
+        return;
       }
+      router.push(redirectTo);
+      router.refresh();
     } catch (error) {
       console.error("Register error:", error);
       setErrorMessage(
-        "Por favor verifique su conexión a internet y si persiste el error contacte con soporte"
+        "Por favor verifique su conexión a internet y si persiste el error contacte con soporte",
       );
     } finally {
       setLoadingRegister(false);
     }
   };
+
+  if (sentTo) {
+    return (
+      <Card className="w-full max-w-[400px]">
+        <CardContent>
+          <VerifyEmailNotice email={sentTo} redirectTo={redirectTo} justSent />
+          <p className="mt-4 text-center text-sm text-gray-500">
+            ¿Ya tenías cuenta con este correo?{" "}
+            <Link
+              href={`/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`}
+              className="font-medium text-black hover:underline"
+            >
+              Iniciar sesión
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="w-full max-w-[400px]">
@@ -65,9 +85,7 @@ export function RegisterCard({ redirectTo }: { redirectTo: string }) {
           {errorMessage && (
             <Alert variant="destructive" className="mb-4">
               <AlertTitle>Error al crear la cuenta</AlertTitle>
-              <AlertDescription>
-                {errorMessage}
-              </AlertDescription>
+              <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
           <RegisterForm onSubmit={handleRegister} loading={loadingRegister} />

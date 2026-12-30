@@ -28,7 +28,10 @@ export async function saveInstructor(
     const input = schema.parse(Object.fromEntries(form));
     if (instructorId === null) {
       unwrap(await db.from("instructors").insert(input).select("id").single());
-      return { redirectTo: "/admin/instructores" };
+      return {
+        message: "Instructor creado.",
+        redirectTo: "/admin/instructores",
+      };
     }
     unwrap(
       await db
@@ -57,6 +60,9 @@ export async function deleteInstructor(
     unwrap(
       await db.from("instructors").delete().eq("id", id).select("id").single(),
     );
-    return { redirectTo: "/admin/instructores" };
+    return {
+      message: "Instructor borrado.",
+      redirectTo: "/admin/instructores",
+    };
   });
 }

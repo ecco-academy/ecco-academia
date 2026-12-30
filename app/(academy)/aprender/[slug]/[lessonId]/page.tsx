@@ -56,7 +56,7 @@ export default async function LessonPage({
             key={lesson.id}
             lessonId={lesson.id}
             title={lesson.title}
-            src={content.videoUrl}
+            source={content.video}
             startAtS={state?.positionS ?? 0}
             completed={Boolean(state?.completedAt)}
             nextHref={nextHref}

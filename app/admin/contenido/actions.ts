@@ -15,9 +15,11 @@ import {
   imageUrl,
   optional,
   required,
+  text,
   unwrap,
   uuid,
 } from "@/lib/server/admin-action";
+import { deleteMuxAsset } from "@/lib/server/mux";
 import type { ActionResult } from "@/types/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,10 +30,14 @@ const status = z.enum(["draft", "published", "archived"], {
 });
 
 /** Texto opcional que, si se rellena, debe poder leerse con `parse`. */
-const parsed = <T>(parse: (text: string) => T | undefined, message: string) =>
-  z.string().transform((text, ctx) => {
-    if (!text.trim()) return null;
-    const value = parse(text);
+const parsed = <T>(
+  max: number,
+  parse: (text: string) => T | undefined,
+  message: string,
+) =>
+  text(max).transform((input, ctx) => {
+    if (!input) return null;
+    const value = parse(input);
     if (value === undefined) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message });
       return z.NEVER;
@@ -44,7 +50,7 @@ const parsed = <T>(parse: (text: string) => T | undefined, message: string) =>
 export async function createCourse(form: FormData): Promise<ActionResult> {
   return adminAction(async (db) => {
     const input = z
-      .object({ title: required("el título"), slug: z.string() })
+      .object({ title: required("el título"), slug: text(100) })
       .parse(Object.fromEntries(form));
     const slug = slugify(input.slug || input.title);
     if (!slug) throw new AdminError("La dirección necesita letras o números.");
@@ -62,7 +68,10 @@ export async function createCourse(form: FormData): Promise<ActionResult> {
       await db.from("products").delete().eq("id", product.id);
       throw new Error(course.error.message);
     }
-    return { redirectTo: `/admin/contenido/${product.id}` };
+    return {
+      message: "Curso creado.",
+      redirectTo: `/admin/contenido/${product.id}`,
+    };
   });
 }
 
@@ -70,8 +79,8 @@ const courseSchema = z.object({
   title: required("el título"),
   short_description: optional(300),
   description: optional(),
-  learning_outcomes: z.string().transform((text) =>
-    text
+  learning_outcomes: text(2000).transform((lines) =>
+    lines
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean),
@@ -81,11 +90,13 @@ const courseSchema = z.object({
     .transform((v) => v || null),
   instructor_id: z.union([z.literal("").transform(() => null), uuid]),
   trailer: parsed(
+    200,
     parseYoutubeId,
     "El vídeo de presentación debe ser un enlace de YouTube.",
   ),
   cover_url: imageUrl,
   price: parsed(
+    12,
     parsePrice,
     "Escribe el precio solo con números, por ejemplo 97 o 97,50.",
   ),
@@ -236,6 +247,7 @@ export async function deleteModule(moduleId: string): Promise<ActionResult> {
     unwrap(
       await db.from("modules").delete().eq("id", id).select("id").single(),
     );
+    return { message: "Módulo borrado." };
   });
 }
 
@@ -264,54 +276,52 @@ export async function moveModule(
 
 // ----------------------------------------------------------------- clases ---
 
-export async function createLesson(
-  productId: string,
-  moduleId: string,
-  form: FormData,
-): Promise<ActionResult> {
-  return adminAction(async (db) => {
-    const id = uuid.parse(moduleId);
-    const title = required("el título de la clase").parse(form.get("title"));
-    const { course_id } = unwrap(
-      await db.from("modules").select("course_id").eq("id", id).single(),
-    );
-    const lessons = unwrap(
-      await db.from("lessons").select("position").eq("module_id", id),
-    );
-    const lesson = unwrap(
-      await db
-        .from("lessons")
-        .insert({
-          module_id: id,
-          course_id,
-          title,
-          position: nextPosition(lessons),
-        })
-        .select("id")
-        .single(),
-    );
-    return {
-      redirectTo: `/admin/contenido/${uuid.parse(productId)}/clases/${lesson.id}`,
-    };
-  });
-}
-
 const lessonSchema = z.object({
   title: required("el título de la clase"),
   module_id: uuid,
   description: optional(),
-  content: z
-    .string()
-    .max(100_000, "El contenido es demasiado largo.")
-    // Los formularios envían los saltos de línea como \r\n.
-    .transform((text) => text.replace(/\r\n/g, "\n").trim()),
+  content: text(100_000),
   duration_s: parsed(
+    8,
     parseTimecode,
     "Escribe la duración como minutos:segundos, por ejemplo 6:57.",
-  ),
+  ).optional(), // No viene si la clase tiene vídeo: entonces no se toca.
   status,
   is_preview: checkbox,
 });
+
+export async function createLesson(
+  productId: string,
+  form: FormData,
+): Promise<ActionResult> {
+  return adminAction(async (db) => {
+    const input = lessonSchema.parse(Object.fromEntries(form));
+    const { course_id } = unwrap(
+      await db
+        .from("modules")
+        .select("course_id")
+        .eq("id", input.module_id)
+        .single(),
+    );
+    const lessons = unwrap(
+      await db
+        .from("lessons")
+        .select("position")
+        .eq("module_id", input.module_id),
+    );
+    unwrap(
+      await db
+        .from("lessons")
+        .insert({ ...input, course_id, position: nextPosition(lessons) })
+        .select("id")
+        .single(),
+    );
+    return {
+      message: "Clase creada.",
+      redirectTo: `/admin/contenido/${uuid.parse(productId)}`,
+    };
+  });
+}
 
 export async function updateLesson(
   lessonId: string,
@@ -367,15 +377,16 @@ export async function deleteLesson(
   redirectTo?: string,
 ): Promise<ActionResult> {
   return adminAction(async (db) => {
-    unwrap(
+    const { mux_asset_id } = unwrap(
       await db
         .from("lessons")
         .delete()
         .eq("id", uuid.parse(lessonId))
-        .select("id")
+        .select("mux_asset_id")
         .single(),
     );
-    return { redirectTo };
+    await deleteMuxAsset(mux_asset_id);
+    return { message: "Clase borrada.", redirectTo };
   });
 }
 

@@ -66,10 +66,14 @@ export function ImageField({
     <div className="space-y-2">
       <Label>{label}</Label>
       <input type="hidden" name={name} value={url} />
-      <div className="flex flex-wrap items-center gap-4">
-        <div
+      <div className="flex flex-col items-start gap-3">
+        <button
+          type="button"
+          aria-label={`${url ? "Cambiar" : "Subir"} imagen: ${label}`}
+          disabled={uploading}
+          onClick={() => input.current?.click()}
           className={cn(
-            "flex shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted text-gray-base",
+            "flex max-w-full shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border bg-muted text-gray-base transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:opacity-60",
             previewClassName,
           )}
         >
@@ -79,7 +83,7 @@ export function ImageField({
           ) : (
             <ImagePlus className="size-5" aria-hidden />
           )}
-        </div>
+        </button>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"

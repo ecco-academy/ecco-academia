@@ -122,11 +122,14 @@ export default async function UserPage({
                     {isCurrent(a) && (
                       <ActionButton
                         action={revokeAccess.bind(null, a.id)}
-                        confirm={
-                          a.source === "order"
-                            ? "¿Retirar el acceso? Este usuario pagó el curso: retirarlo no le devuelve el dinero."
-                            : "¿Retirar el acceso a este curso?"
-                        }
+                        confirm={{
+                          title: "¿Retirar el acceso a este curso?",
+                          description:
+                            a.source === "order"
+                              ? "Este usuario pagó el curso: retirarlo no le devuelve el dinero."
+                              : "Dejará de ver las clases de pago.",
+                          label: "Retirar acceso",
+                        }}
                         className="text-destructive"
                       >
                         Retirar

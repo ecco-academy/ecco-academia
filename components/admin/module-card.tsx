@@ -1,17 +1,15 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import {
-  createLesson,
   deleteLesson,
   deleteModule,
-  moveLesson,
-  moveModule,
   updateModule,
 } from "@/app/admin/contenido/actions";
 import { ActionButton } from "@/components/admin/action-button";
-import { AdminForm } from "@/components/admin/admin-form";
 import { TextareaField, TextField } from "@/components/admin/fields";
+import { FormDialog } from "@/components/admin/form-dialog";
 import { ContentStatusText } from "@/components/admin/page-parts";
+import { Button } from "@/components/ui/button";
 import { formatTimecode } from "@/lib/format";
 import type { AdminModule } from "@/lib/server/admin-content";
 
@@ -20,12 +18,10 @@ export function ModuleCard({
   productId,
   module,
   number,
-  isLast,
 }: {
   productId: string;
   module: AdminModule;
   number: number;
-  isLast: boolean;
 }) {
   return (
     <article className="overflow-hidden rounded-md border bg-card">
@@ -33,24 +29,38 @@ export function ModuleCard({
         <h3 className="text-sm font-semibold text-heading">
           {number}. {module.title}
         </h3>
-        <div className="flex flex-wrap items-center">
-          <ActionButton
-            action={moveModule.bind(null, module.id, "up")}
-            disabled={number === 1}
-            aria-label={`Subir módulo ${module.title}`}
+        <div className="flex flex-wrap items-center gap-1">
+          <FormDialog
+            icon={<Pencil aria-hidden />}
+            label="Editar"
+            context={`módulo ${module.title}`}
+            title="Editar módulo"
+            action={updateModule.bind(null, module.id)}
+            submitLabel="Guardar módulo"
           >
-            <ArrowUp aria-hidden />
-          </ActionButton>
-          <ActionButton
-            action={moveModule.bind(null, module.id, "down")}
-            disabled={isLast}
-            aria-label={`Bajar módulo ${module.title}`}
-          >
-            <ArrowDown aria-hidden />
-          </ActionButton>
+            <TextField
+              label="Título"
+              name="title"
+              required
+              maxLength={200}
+              defaultValue={module.title}
+            />
+            <TextareaField
+              label="Descripción"
+              name="description"
+              rows={6}
+              maxLength={5000}
+              defaultValue={module.description ?? ""}
+            />
+          </FormDialog>
           <ActionButton
             action={deleteModule.bind(null, module.id)}
-            confirm={`¿Borrar el módulo «${module.title}»?`}
+            confirm={{
+              title: `¿Borrar el módulo «${module.title}»?`,
+              description:
+                "Solo se puede borrar si no tiene clases. No se puede deshacer.",
+              label: "Borrar módulo",
+            }}
             aria-label={`Borrar módulo ${module.title}`}
           >
             <Trash2 aria-hidden />
@@ -64,7 +74,7 @@ export function ModuleCard({
         </p>
       ) : (
         <ol className="divide-y">
-          {module.lessons.map((lesson, i) => (
+          {module.lessons.map((lesson) => (
             <li
               key={lesson.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1"
@@ -75,35 +85,26 @@ export function ModuleCard({
               >
                 {lesson.title}
               </Link>
+              {lesson.is_preview && (
+                <span className="text-sm text-gray-base">Gratis</span>
+              )}
               {lesson.duration_s !== null && (
                 <span className="text-sm text-gray-base tabular-nums">
                   {formatTimecode(lesson.duration_s)}
                 </span>
-              )}
-              {lesson.is_preview && (
-                <span className="text-sm text-gray-base">Gratis</span>
               )}
               {lesson.status !== "published" && (
                 <ContentStatusText status={lesson.status} />
               )}
               <div className="flex flex-wrap items-center">
                 <ActionButton
-                  action={moveLesson.bind(null, lesson.id, "up")}
-                  disabled={i === 0}
-                  aria-label={`Subir clase ${lesson.title}`}
-                >
-                  <ArrowUp aria-hidden />
-                </ActionButton>
-                <ActionButton
-                  action={moveLesson.bind(null, lesson.id, "down")}
-                  disabled={i === module.lessons.length - 1}
-                  aria-label={`Bajar clase ${lesson.title}`}
-                >
-                  <ArrowDown aria-hidden />
-                </ActionButton>
-                <ActionButton
                   action={deleteLesson.bind(null, lesson.id, undefined)}
-                  confirm={`¿Borrar la clase «${lesson.title}»? Se borran también su texto y el avance de los alumnos en ella. No se puede deshacer.`}
+                  confirm={{
+                    title: `¿Borrar la clase «${lesson.title}»?`,
+                    description:
+                      "Se borran también su texto y el avance de los alumnos en ella. No se puede deshacer.",
+                    label: "Borrar clase",
+                  }}
                   aria-label={`Borrar clase ${lesson.title}`}
                 >
                   <Trash2 aria-hidden />
@@ -114,48 +115,16 @@ export function ModuleCard({
         </ol>
       )}
 
-      <div className="flex flex-col gap-1 border-t px-4 py-3 text-sm">
-        <details>
-          <summary className="w-fit cursor-pointer py-1 font-medium text-gray-dark">
+      <div className="border-t px-4 py-3">
+        <Button asChild variant="outline" size="sm">
+          <Link
+            href={`/admin/contenido/${productId}/clases/nueva?modulo=${module.id}`}
+          >
+            <Plus aria-hidden />
             Añadir clase
-          </summary>
-          <AdminForm
-            action={createLesson.bind(null, productId, module.id)}
-            submitLabel="Crear y editar"
-            className="py-4"
-          >
-            <TextField
-              label="Título de la clase"
-              name="title"
-              required
-              maxLength={200}
-            />
-          </AdminForm>
-        </details>
-        <details>
-          <summary className="w-fit cursor-pointer py-1 font-medium text-gray-dark">
-            Editar módulo
-          </summary>
-          <AdminForm
-            action={updateModule.bind(null, module.id)}
-            submitLabel="Guardar módulo"
-            className="py-4"
-          >
-            <TextField
-              label="Título"
-              name="title"
-              required
-              maxLength={200}
-              defaultValue={module.title}
-            />
-            <TextareaField
-              label="Descripción"
-              name="description"
-              rows={4}
-              defaultValue={module.description ?? ""}
-            />
-          </AdminForm>
-        </details>
+            <span className="sr-only"> al módulo {module.title}</span>
+          </Link>
+        </Button>
       </div>
     </article>
   );

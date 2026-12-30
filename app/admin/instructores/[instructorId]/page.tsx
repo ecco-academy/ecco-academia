@@ -26,7 +26,12 @@ export default async function EditInstructorPage({
       <div className="flex flex-wrap items-center gap-3">
         <ActionButton
           action={deleteInstructor.bind(null, instructor.id)}
-          confirm={`¿Borrar a ${instructor.name}?`}
+          confirm={{
+            title: `¿Borrar a ${instructor.name}?`,
+            description:
+              "Solo se puede borrar si no tiene cursos asignados. No se puede deshacer.",
+            label: "Borrar instructor",
+          }}
           className="text-destructive"
         >
           <Trash2 aria-hidden />

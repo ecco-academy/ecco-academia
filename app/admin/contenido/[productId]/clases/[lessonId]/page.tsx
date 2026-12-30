@@ -3,22 +3,16 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/admin/action-button";
 import { AdminForm } from "@/components/admin/admin-form";
-import {
-  CheckboxField,
-  SelectField,
-  TextareaField,
-  TextField,
-} from "@/components/admin/fields";
-import { MarkdownField } from "@/components/admin/markdown-field";
+import { LessonFields } from "@/components/admin/lesson-fields";
 import {
   Status,
   ContentStatusText,
   PageHeader,
-  Panel,
 } from "@/components/admin/page-parts";
+import { VideoPanel } from "@/components/admin/video-panel";
 import { Button } from "@/components/ui/button";
-import { formatTimecode } from "@/lib/format";
 import { getAdminCourse, getAdminLesson } from "@/lib/server/admin-content";
+import { isMuxConfigured } from "@/lib/server/mux";
 import { deleteLesson, updateLesson } from "../../../actions";
 
 export const metadata = { title: "Editar clase" };
@@ -40,7 +34,11 @@ export default async function EditLessonPage({
   const { lesson, notes } = found;
 
   const courseHref = `/admin/contenido/${course.productId}`;
-  const [videoTone, videoLabel] = VIDEO[lesson.video_status];
+  const isProcessing = lesson.mux_upload_id !== null;
+  const hasVideo = lesson.mux_playback_id !== null;
+  const [videoTone, videoLabel] = isProcessing
+    ? (["muted", "Procesando vídeo"] as const)
+    : VIDEO[lesson.video_status];
 
   return (
     <div className="space-y-5">
@@ -70,86 +68,39 @@ export default async function EditLessonPage({
       <AdminForm
         action={updateLesson.bind(null, lesson.id)}
         submitLabel="Guardar clase"
+        actions={
+          <ActionButton
+            action={deleteLesson.bind(null, lesson.id, courseHref)}
+            confirm={{
+              title: `¿Borrar la clase «${lesson.title}»?`,
+              description:
+                "Se borran también su texto y el avance de los alumnos en ella. No se puede deshacer.",
+              label: "Borrar clase",
+            }}
+            className="text-destructive"
+          >
+            <Trash2 aria-hidden />
+            Borrar clase
+          </ActionButton>
+        }
       >
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <Panel>
-            <div className="space-y-5">
-              <TextField
-                label="Título"
-                name="title"
-                required
-                maxLength={200}
-                defaultValue={lesson.title}
-              />
-              <MarkdownField
-                label="Contenido de la clase"
-                name="content"
-                defaultValue={notes}
-              />
-            </div>
-          </Panel>
-          <Panel title="Ajustes">
-            <div className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-3 xl:grid-cols-1">
-                <SelectField
-                  label="Módulo"
-                  name="module_id"
-                  defaultValue={lesson.module_id}
-                  options={course.modules.map((m, i) => ({
-                    value: m.id,
-                    label: `${i + 1}. ${m.title}`,
-                  }))}
-                />
-                <SelectField
-                  label="Estado"
-                  name="status"
-                  defaultValue={lesson.status}
-                  options={[
-                    { value: "draft", label: "Borrador" },
-                    { value: "published", label: "Publicada" },
-                    { value: "archived", label: "Archivada" },
-                  ]}
-                />
-                <TextField
-                  label="Duración"
-                  name="duration_s"
-                  placeholder="6:57"
-                  defaultValue={
-                    lesson.duration_s === null
-                      ? ""
-                      : formatTimecode(lesson.duration_s)
-                  }
-                  hint="minutos:segundos"
-                />
-              </div>
-              <CheckboxField
-                label="Clase gratis"
-                name="is_preview"
-                defaultChecked={lesson.is_preview}
-                hint="Se puede ver sin comprar el curso."
-              />
-              <TextareaField
-                label="Descripción corta"
-                name="description"
-                rows={2}
-                defaultValue={lesson.description ?? ""}
-                hint="Se muestra solo si la clase no tiene contenido escrito."
-              />
-            </div>
-          </Panel>
-        </div>
+        <LessonFields
+          modules={course.modules}
+          moduleId={lesson.module_id}
+          lesson={lesson}
+          notes={notes}
+          video={
+            <VideoPanel
+              lessonId={lesson.id}
+              enabled={isMuxConfigured()}
+              hasVideo={hasVideo}
+              isProcessing={isProcessing}
+              hasFailed={lesson.video_status === "errored"}
+              durationS={lesson.duration_s}
+            />
+          }
+        />
       </AdminForm>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <ActionButton
-          action={deleteLesson.bind(null, lesson.id, courseHref)}
-          confirm={`¿Borrar la clase «${lesson.title}»? Se borran también su texto y el avance de los alumnos en ella. No se puede deshacer.`}
-          className="text-destructive"
-        >
-          <Trash2 aria-hidden />
-          Borrar clase
-        </ActionButton>
-      </div>
     </div>
   );
 }

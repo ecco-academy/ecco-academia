@@ -28,6 +28,7 @@ export function InstructorForm({ instructor }: { instructor?: InstructorRow }) {
         label="Presentación"
         name="description"
         rows={6}
+        maxLength={5000}
         defaultValue={instructor?.description ?? ""}
       />
       <ImageField

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/server/auth";
 import Header from "@/components/header";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: { template: "%s · Admin Ecco", default: "Admin Ecco" },
@@ -32,6 +33,19 @@ export default async function AdminLayout({
         </aside>
         <main className="w-full min-w-0 px-4 pb-8 lg:px-6">{children}</main>
       </div>
+      {/* Debajo de la cabecera; abajo a la derecha está el chat de soporte. */}
+      <Toaster
+        position="top-right"
+        offset={{ top: 72 }}
+        mobileOffset={{ top: 72 }}
+        closeButton
+        containerAriaLabel="Avisos"
+        toastOptions={{
+          closeButtonAriaLabel: "Cerrar aviso",
+          // Con un modal abierto, el resto de la página no recibe clics.
+          style: { pointerEvents: "auto" },
+        }}
+      />
     </>
   );
 }

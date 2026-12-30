@@ -86,5 +86,6 @@ export async function revokeAccess(
         .select("id")
         .single(),
     );
+    return { message: "Acceso retirado." };
   });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { CharacterCount } from "@/components/admin/character-count";
 import { LessonNotes } from "@/components/player/lesson-notes";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -10,10 +11,12 @@ export function MarkdownField({
   name,
   label,
   defaultValue,
+  maxLength,
 }: {
   name: string;
   label: string;
   defaultValue: string;
+  maxLength: number;
 }) {
   const id = useId();
   const [text, setText] = useState(defaultValue);
@@ -47,16 +50,25 @@ export function MarkdownField({
         id={id}
         name={name}
         hidden={preview}
+        aria-describedby={`${id}-count`}
+        aria-invalid={text.length > maxLength || undefined}
         rows={24}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="w-full rounded-md border border-input bg-white px-3 py-2 font-mono text-[16px] leading-relaxed shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+        className="w-full rounded-md border border-input bg-white px-3 py-2 font-mono text-[16px] leading-relaxed shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm"
       />
-      <p className="text-sm text-gray-base">
-        Formato Markdown: <code>## Título</code>, <code>### Subtítulo</code>,{" "}
-        <code>- punto</code>, <code>**negrita**</code>,{" "}
-        <code>&gt; cuadro destacado</code>, <code>- [ ] tarea</code>.
-      </p>
+      <div className="flex items-start gap-4">
+        <p className="min-w-0 text-sm text-gray-base">
+          Formato Markdown: <code>## Título</code>, <code>### Subtítulo</code>,{" "}
+          <code>- punto</code>, <code>**negrita**</code>,{" "}
+          <code>&gt; cuadro destacado</code>, <code>- [ ] tarea</code>.
+        </p>
+        <CharacterCount
+          id={`${id}-count`}
+          length={text.length}
+          max={maxLength}
+        />
+      </div>
     </div>
   );
 }

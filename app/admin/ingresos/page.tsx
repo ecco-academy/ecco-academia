@@ -112,7 +112,7 @@ export default async function RevenuePage({
               href={href({ estado: s })}
               aria-current={s === status ? "true" : undefined}
               className={clsx(
-                "rounded-md border px-3 py-1 text-sm",
+                "rounded-full border px-3 py-1 text-sm",
                 s === status
                   ? "border-neutral-300 bg-neutral-200/80 font-medium text-heading"
                   : "bg-white text-gray-base hover:bg-gray-100",

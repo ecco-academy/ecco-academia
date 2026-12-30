@@ -69,13 +69,23 @@ export const required = (label: string, max = 200) =>
     .min(1, `Falta ${label}.`)
     .max(max, `Es demasiado largo: ${label} admite ${max} caracteres.`);
 
-/** Texto opcional: vacío se guarda como null. */
-export const optional = (max = 5000) =>
+/**
+ * Texto con máximo. Los formularios envían los saltos de línea como \r\n: se
+ * dejan en \n antes de contar, para que salga lo mismo que en el contador.
+ */
+export const text = (max: number) =>
   z
     .string()
-    .trim()
-    .max(max, `Hay un texto demasiado largo (máximo ${max} caracteres).`)
-    .transform((text) => text || null);
+    .transform((value) => value.replace(/\r\n/g, "\n").trim())
+    .pipe(
+      z
+        .string()
+        .max(max, `Hay un texto demasiado largo (máximo ${max} caracteres).`),
+    );
+
+/** Texto opcional: vacío se guarda como null. */
+export const optional = (max = 5000) =>
+  text(max).transform((value) => value || null);
 
 /** Casilla: ausente en el formulario cuando no está marcada. */
 export const checkbox = z

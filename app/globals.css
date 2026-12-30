@@ -159,7 +159,7 @@
   }
 }
 
-/* Panel de administración: botones rectangulares y el principal en negro. */
+/* Panel de administración: los botones de la web, con el principal en negro. */
 .admin {
   /* Grises neutros: los bordes de la web tiran a azul. */
   --border: oklch(0.915 0 0);
@@ -167,7 +167,15 @@
 }
 .admin [data-slot="button"] {
   box-shadow: none;
-  border-radius: 6px;
+  /* También los pequeños, que en la web no son redondos del todo. */
+  border-radius: 9999px;
+}
+/* Los que solo llevan un icono tienen aria-label y se quedan como están. */
+.admin [data-slot="button"]:not([aria-label]) {
+  padding-inline: 1.5rem;
+}
+.admin [data-slot="button"].h-8:not([aria-label]) {
+  padding-inline: 1.25rem;
 }
 .admin [data-slot="button"].border {
   background-color: white;

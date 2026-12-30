@@ -1,12 +1,14 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { isMuxConfigured, signedVideo } from "@/lib/server/mux";
+import type { LessonVideoSource } from "@/types/course";
 
 export interface LessonContent {
   description: string | null;
   /** Texto en Markdown guardado desde el panel; null si aún usa su archivo. */
   notes: string | null;
-  /** URL del vídeo, o null si la clase aún no lo tiene. */
-  videoUrl: string | null;
+  /** null si la clase aún no tiene vídeo. */
+  video: LessonVideoSource | null;
 }
 
 /** Contenido de una clase. null si el usuario no puede verla (lo decide RLS). */
@@ -26,9 +28,19 @@ export async function getLessonContent(
   return {
     description: data.description,
     notes: data.content ?? null,
-    // PENDIENTE (Mux): aquí irá la URL firmada a partir de mux_playback_id.
-    // Mientras, en local se usa un vídeo de muestra para probar el reproductor.
-    videoUrl:
-      process.env.NODE_ENV === "development" ? "/clase-ejemplo.mp4" : null,
+    video: await getVideo(data.mux_playback_id, data.duration_s),
   };
+}
+
+async function getVideo(
+  playbackId: string | null,
+  durationS: number | null,
+): Promise<LessonVideoSource | null> {
+  if (playbackId && isMuxConfigured())
+    return signedVideo(playbackId, durationS);
+  if (playbackId) console.error("Hay vídeo, pero faltan las claves de Mux.");
+  // En local, un vídeo de muestra para probar el reproductor.
+  return process.env.NODE_ENV === "development"
+    ? { type: "file", src: "/clase-ejemplo.mp4" }
+    : null;
 }
